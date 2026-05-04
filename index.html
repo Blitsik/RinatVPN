@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RinatVPN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Unbounded:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night: #0d0d1a;
+      --deep: #12111f;
+      --orange: #f96d00;
+      --orange-glow: #ff8c2a;
+      --teal: #4ecca3;
+      --sky-blue: #1a2a4a;
+      --sky-mid: #2a3a5a;
+      --sunset-red: #c0392b;
+      --sunset-orange: #e67e22;
+      --sunset-yellow: #f39c12;
+      --text: #e8e8f0;
+      --muted: #7a7a9a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Unbounded', sans-serif;
+      background: var(--night);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sky {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        #0a0a14 0%,
+        #0f1525 20%,
+        #1a2540 40%,
+        #2a3550 55%,
+        #3a2020 70%,
+        #5a2a10 82%,
+        #7a3a08 90%,
+        #5a2a10 100%
+      );
+    }
+
+    .sunset-glow {
+      position: absolute;
+      bottom: 35%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80vw;
+      height: 25vh;
+      background: radial-gradient(ellipse at center,
+        rgba(249,109,0,0.5) 0%,
+        rgba(230,100,0,0.3) 30%,
+        rgba(180,60,0,0.1) 60%,
+        transparent 100%
+      );
+      filter: blur(20px);
+      animation: pulseGlow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { opacity: 0.7; transform: translateX(-50%) scaleX(1); }
+      to   { opacity: 1;   transform: translateX(-50%) scaleX(1.1); }
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 5%, rgba(255,255,255,0.8) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 12%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 40% 3%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 8%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 75% 15%, rgba(255,255,255,0.8) 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 4%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 18%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 25%, rgba(255,255,255,0.3) 0%, transparent 100%);
+      opacity: 0.9;
+    }
+
+    .cloud {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(15px);
+    }
+    .cloud-1 {
+      bottom: 38%; left: 10%;
+      width: 200px; height: 60px;
+      background: rgba(200,80,20,0.4);
+      animation: driftCloud 20s linear infinite;
+    }
+    .cloud-2 {
+      bottom: 42%; right: 5%;
+      width: 280px; height: 50px;
+      background: rgba(220,100,30,0.3);
+      animation: driftCloud 28s linear infinite reverse;
+    }
+    .cloud-3 {
+      bottom: 36%; left: 40%;
+      width: 160px; height: 40px;
+      background: rgba(180,60,10,0.35);
+      animation: driftCloud 35s linear infinite;
+    }
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to   { transform: translateX(60px); }
+    }
+
+    .city {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 45%;
+    }
+
+    .city svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10,10,20,0.2) 0%,
+        rgba(10,10,20,0.1) 40%,
+        rgba(10,10,20,0.7) 75%,
+        rgba(10,10,20,0.95) 100%
+      );
+    }
+
+    .content {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 60px 20px 40px;
+    }
+
+    .greeting {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(24px, 5vw, 42px);
+      font-weight: 400;
+      color: rgba(255,255,255,0.9);
+      text-align: center;
+      margin-bottom: 8px;
+      text-shadow: 0 0 20px rgba(255,255,255,0.3);
+      animation: fadeSlide 1s ease-out forwards;
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    .title-hand {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(48px, 12vw, 100px);
+      font-weight: 700;
+      color: var(--orange);
+      text-align: center;
+      line-height: 0.9;
+      text-shadow:
+        0 0 30px rgba(249,109,0,0.8),
+        0 0 60px rgba(249,109,0,0.4),
+        0 0 100px rgba(249,109,0,0.2);
+      animation: fadeSlide 1s ease-out 0.2s forwards;
+      opacity: 0;
+      transform: translateY(-10px);
+      letter-spacing: -2px;
+    }
+
+    .subtitle-hand {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(20px, 4vw, 32px);
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      margin-top: 6px;
+      margin-bottom: 50px;
+      animation: fadeSlide 1s ease-out 0.4s forwards;
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    @keyframes fadeSlide {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: rgba(15, 15, 30, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(249,109,0,0.2);
+      border-radius: 24px;
+      padding: 32px;
+      max-width: 460px;
+      width: 100%;
+      box-shadow:
+        0 0 0 1px rgba(249,109,0,0.05),
+        0 20px 60px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+      animation: fadeSlide 1s ease-out 0.6s forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .card-label {
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .url-box {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(78,204,163,0.2);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: var(--teal);
+      word-break: break-all;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .url-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      opacity: 0.4;
+    }
+
+    .copy-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--orange) 0%, #c55200 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Unbounded', sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(249,109,0,0.4);
+    }
+
+    .copy-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .copy-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(249,109,0,0.6);
+    }
+    .copy-btn:active {
+      transform: translateY(0);
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(249,109,0,0.3), transparent);
+      margin: 24px 0;
+    }
+
+    .steps-title {
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      color: var(--orange);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 300;
+      color: rgba(220,220,240,0.8);
+      letter-spacing: 0.3px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border: 1px solid rgba(249,109,0,0.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--orange);
+      flex-shrink: 0;
+      font-family: 'Caveat', cursive;
+      font-size: 15px;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .reflection {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 15px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(249,109,0,0.1) 20%,
+        rgba(78,204,163,0.08) 50%,
+        rgba(249,109,0,0.1) 80%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-scene">
+    <div class="sky"></div>
+    <div class="stars"></div>
+    <div class="sunset-glow"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+
+    <div class="city">
+      <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="buildingGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a1a2e"/>
+            <stop offset="100%" stop-color="#0a0a14"/>
+          </linearGradient>
+          <linearGradient id="buildingGrad2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#15152a"/>
+            <stop offset="100%" stop-color="#080810"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="200" width="80" height="200" fill="url(#buildingGrad2)"/>
+        <rect x="85" y="160" width="60" height="240" fill="url(#buildingGrad2)"/>
+        <rect x="150" y="180" width="100" height="220" fill="url(#buildingGrad2)"/>
+        <rect x="255" y="140" width="70" height="260" fill="url(#buildingGrad2)"/>
+        <rect x="330" y="170" width="90" height="230" fill="url(#buildingGrad2)"/>
+        <rect x="425" y="150" width="75" height="250" fill="url(#buildingGrad2)"/>
+        <rect x="505" y="190" width="55" height="210" fill="url(#buildingGrad2)"/>
+        <rect x="565" y="145" width="110" height="255" fill="url(#buildingGrad2)"/>
+        <rect x="680" y="160" width="80" height="240" fill="url(#buildingGrad2)"/>
+        <rect x="765" y="130" width="65" height="270" fill="url(#buildingGrad2)"/>
+        <rect x="835" y="175" width="95" height="225" fill="url(#buildingGrad2)"/>
+        <rect x="935" y="150" width="70" height="250" fill="url(#buildingGrad2)"/>
+        <rect x="1010" y="165" width="85" height="235" fill="url(#buildingGrad2)"/>
+        <rect x="1100" y="140" width="60" height="260" fill="url(#buildingGrad2)"/>
+        <rect x="1165" y="180" width="100" height="220" fill="url(#buildingGrad2)"/>
+        <rect x="1270" y="155" width="75" height="245" fill="url(#buildingGrad2)"/>
+        <rect x="1350" y="170" width="90" height="230" fill="url(#buildingGrad2)"/>
+        <rect x="0" y="240" width="120" height="160" fill="url(#buildingGrad)"/>
+        <rect x="125" y="210" width="95" height="190" fill="url(#buildingGrad)"/>
+        <rect x="225" y="250" width="140" height="150" fill="url(#buildingGrad)"/>
+        <rect x="370" y="220" width="80" height="180" fill="url(#buildingGrad)"/>
+        <rect x="455" y="260" width="110" height="140" fill="url(#buildingGrad)"/>
+        <rect x="570" y="230" width="90" height="170" fill="url(#buildingGrad)"/>
+        <rect x="665" y="255" width="130" height="145" fill="url(#buildingGrad)"/>
+        <rect x="800" y="215" width="100" height="185" fill="url(#buildingGrad)"/>
+        <rect x="905" y="245" width="85" height="155" fill="url(#buildingGrad)"/>
+        <rect x="995" y="225" width="120" height="175" fill="url(#buildingGrad)"/>
+        <rect x="1120" y="250" width="95" height="150" fill="url(#buildingGrad)"/>
+        <rect x="1220" y="220" width="110" height="180" fill="url(#buildingGrad)"/>
+        <rect x="1335" y="240" width="105" height="160" fill="url(#buildingGrad)"/>
+        <g fill="rgba(255,200,100,0.6)" opacity="0.7">
+          <rect x="20" y="255" width="6" height="5" rx="1"/>
+          <rect x="32" y="255" width="6" height="5" rx="1"/>
+          <rect x="44" y="255" width="6" height="5" rx="1"/>
+          <rect x="20" y="270" width="6" height="5" rx="1"/>
+          <rect x="44" y="270" width="6" height="5" rx="1"/>
+          <rect x="140" y="225" width="5" height="5" rx="1"/>
+          <rect x="152" y="225" width="5" height="5" rx="1"/>
+          <rect x="164" y="225" width="5" height="5" rx="1"/>
+          <rect x="140" y="240" width="5" height="5" rx="1"/>
+          <rect x="164" y="240" width="5" height="5" rx="1"/>
+          <rect x="152" y="240" width="5" height="5" rx="1"/>
+          <rect x="140" y="255" width="5" height="5" rx="1"/>
+          <rect x="152" y="255" width="5" height="5" rx="1"/>
+          <rect x="600" y="245" width="5" height="5" rx="1"/>
+          <rect x="612" y="245" width="5" height="5" rx="1"/>
+          <rect x="624" y="245" width="5" height="5" rx="1"/>
+          <rect x="600" y="260" width="5" height="5" rx="1"/>
+          <rect x="624" y="260" width="5" height="5" rx="1"/>
+          <rect x="820" y="228" width="6" height="5" rx="1"/>
+          <rect x="833" y="228" width="6" height="5" rx="1"/>
+          <rect x="846" y="228" width="6" height="5" rx="1"/>
+          <rect x="820" y="243" width="6" height="5" rx="1"/>
+          <rect x="846" y="243" width="6" height="5" rx="1"/>
+          <rect x="833" y="243" width="6" height="5" rx="1"/>
+          <rect x="820" y="258" width="6" height="5" rx="1"/>
+          <rect x="1010" y="238" width="5" height="5" rx="1"/>
+          <rect x="1022" y="238" width="5" height="5" rx="1"/>
+          <rect x="1034" y="238" width="5" height="5" rx="1"/>
+          <rect x="1046" y="238" width="5" height="5" rx="1"/>
+          <rect x="1010" y="253" width="5" height="5" rx="1"/>
+          <rect x="1034" y="253" width="5" height="5" rx="1"/>
+          <rect x="1240" y="233" width="6" height="5" rx="1"/>
+          <rect x="1253" y="233" width="6" height="5" rx="1"/>
+          <rect x="1266" y="233" width="6" height="5" rx="1"/>
+          <rect x="1240" y="248" width="6" height="5" rx="1"/>
+          <rect x="1253" y="248" width="6" height="5" rx="1"/>
+        </g>
+        <g stroke="rgba(100,100,120,0.5)" stroke-width="1" fill="none">
+          <path d="M0,280 Q360,260 720,275 Q1080,290 1440,270"/>
+          <path d="M0,295 Q360,278 720,288 Q1080,298 1440,285"/>
+          <path d="M0,310 Q360,295 720,302 Q1080,312 1440,300"/>
+        </g>
+        <rect x="0" y="370" width="1440" height="30" fill="#080810"/>
+      </svg>
+    </div>
+
+    <div class="overlay"></div>
+  </div>
+
+  <div class="scanlines"></div>
+  <div class="reflection"></div>
+
+  <div class="content" id="mainPage">
+    <div class="greeting">Доброе утро,</div>
+    <div class="title-hand">RinatVPN</div>
+    <div class="subtitle-hand">последний герой свободного интернета</div>
+
+    <div class="card">
+      <div class="card-label">▸ Ссылка для подписки</div>
+      <div class="url-box" id="subUrl">загрузка...</div>
+      <button class="copy-btn" id="copyBtn" onclick="copyLink()">
+        📋 &nbsp;Скопировать ссылку
+      </button>
+
+      <div class="divider"></div>
+
+      <div class="steps-title">Инструкция для Happ</div>
+      <ul class="steps-list">
+        <li>
+          <span class="step-num">1</span>
+          Скачайте приложение <strong style="color:var(--orange)">Happ</strong> из App Store или Google Play
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          Скопируйте ссылку подписки выше
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          Откройте Happ и перейдите в раздел <strong style="color:var(--orange)">Подписки</strong>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          Нажмите <strong style="color:var(--orange)">+ Добавить</strong> и вставьте ссылку
+        </li>
+        <li>
+          <span class="step-num">5</span>
+          Выберите любой сервер и нажмите <strong style="color:var(--orange)">Подключить</strong>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('subUrl').textContent = location.origin + '/sub';
+
+    function copyLink() {
+      const url = location.origin + '/sub';
+      const btn = document.getElementById('copyBtn');
+      navigator.clipboard.writeText(url).then(() => {
+        btn.textContent = '✓  Скопировано!';
+        btn.style.background = 'linear-gradient(135deg, #27ae60 0%, #1e8449 100%)';
+        setTimeout(() => {
+          btn.textContent = '📋  Скопировать ссылку';
+          btn.style.background = '';
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>

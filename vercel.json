@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/sub", "destination": "/api/sub" },
+    { "source": "/", "destination": "/index.html" }
+  ]
+}
